@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PQube LeadGen | Brand Finder</title>
+    <link rel="icon" type="image/png" href="pqube-thumbnail.png">
+    <meta property="og:image" content="pqube-thumbnail.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="pqube-thumbnail.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-deep: #05070a;
+            --cyan: #00f5ff;
+            --cyan-glow: rgba(0, 245, 255, 0.4);
+            --success: #00ff88;
+            --danger: #ff4466;
+            --warning: #ffaa00;
+            --text-main: #e6edf3;
+            --text-muted: #8b949e;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --font-main: 'Outfit', 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            line-height: 1.6;
+            background-image: radial-gradient(circle at 50% 50%, rgba(0, 245, 255, 0.02) 0%, transparent 50%);
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        /* Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; letter-spacing: -1px; cursor: pointer; }
+        .logo span { color: var(--cyan); text-shadow: 0 0 10px var(--cyan-glow); }
+        
+        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+        .nav-link { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: var(--transition); display: flex; align-items: center; gap: 8px; }
+        .nav-link:hover, .nav-link.active { color: var(--cyan); }
+
+        /* Hero & Search */
+        .hero { text-align: center; margin-bottom: 3rem; }
+        .hero h1 { font-size: 3rem; font-weight: 800; letter-spacing: -2px; margin-bottom: 0.5rem; }
+        .hero p { color: var(--text-muted); font-size: 1rem; }
+
+        .search-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            padding: 2rem;
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            margin-bottom: 3rem;
+        }
+
+        .input-group { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .input-wrapper { display: flex; flex-direction: column; gap: 8px; position: relative; }
+        .input-wrapper label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        
+        input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            padding: 14px 18px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-family: var(--font-main);
+            transition: var(--transition);
+        }
+        input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 15px rgba(0, 245, 255, 0.1); }
+
+        .btn-generate {
+            width: 100%;
+            background: var(--cyan);
+            color: var(--bg-deep);
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 10px 20px var(--cyan-glow); }
+        .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Results */
+        .results-section { display: none; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            border-radius: 20px;
+            display: flex;
+            gap: 1.25rem;
+            transition: var(--transition);
+        }
+        .card:hover { border-color: rgba(0, 245, 255, 0.3); background: rgba(0, 245, 255, 0.02); }
+        .card-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: rgba(0, 245, 255, 0.05);
+            display: flex; align-items: center; justify-content: center; color: var(--cyan);
+            flex-shrink: 0; border: 1px solid rgba(0, 245, 255, 0.1);
+        }
+        .card-content { flex-grow: 1; }
+        .card-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; display: block; }
+        .card-value { font-size: 1.1rem; font-weight: 700; color: white; word-break: break-all; }
+        .card-value a { color: var(--cyan); text-decoration: none; border-bottom: 1px solid transparent; transition: var(--transition); }
+        .card-value a:hover { border-bottom-color: var(--cyan); }
+
+        .card-full { grid-column: 1 / -1; }
+
+        /* Table Style */
+        .table-container { margin-top: 1rem; overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 600px; }
+        th { background: rgba(255, 255, 255, 0.03); padding: 12px 16px; text-align: left; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        td { padding: 12px 16px; border-top: 1px solid var(--glass-border); }
+        tr:hover { background: rgba(255, 255, 255, 0.01); }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; z-index: 1000; padding: 2rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-card); border: 1px solid var(--glass-border);
+            padding: 2.5rem; border-radius: 24px; max-width: 600px; width: 100%;
+            max-height: 85vh; overflow-y: auto;
+        }
+
+        /* Loading */
+        .loading-section { display: none; flex-direction: column; align-items: center; margin: 4rem 0; gap: 1.5rem; }
+        .loader { width: 48px; height: 48px; border: 3px solid var(--glass-border); border-top-color: var(--cyan); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { font-family: var(--font-mono); color: var(--cyan); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; }
+
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; font-family: var(--font-mono); }
+        .badge-success { background: rgba(0, 255, 136, 0.1); color: var(--success); border: 1px solid rgba(0, 255, 136, 0.2); }
+        .badge-danger { background: rgba(255, 68, 102, 0.1); color: var(--danger); border: 1px solid rgba(255, 68, 102, 0.2); }
+
+        /* Actions */
+        .actions-bar { display: flex; gap: 1rem; margin-top: 2rem; justify-content: center; }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05); color: white; border: 1px solid var(--glass-border);
+            padding: 12px 24px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            transition: var(--transition); display: flex; align-items: center; gap: 8px; font-size: 0.9rem;
+        }
+        .btn-secondary:hover { border-color: var(--cyan); background: rgba(0, 245, 255, 0.05); }
+
+        #toast {
+            position: fixed; bottom: 2rem; right: 2rem; background: var(--cyan); color: var(--bg-deep);
+            padding: 12px 24px; border-radius: 12px; font-weight: 800; font-size: 0.9rem;
+            transform: translateY(100px); transition: var(--transition); z-index: 2000; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        #toast.show { transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            header { flex-direction: column; gap: 1.5rem; text-align: center; }
+            .nav-links { flex-direction: column; gap: 1rem; width: 100%; }
+            .nav-link { width: 100%; justify-content: center; }
+            .btn-secondary { width: 100%; justify-content: center; }
+            .hero h1 { font-size: 2.2rem; }
+            .search-container { padding: 1.25rem; }
+            .input-group { grid-template-columns: 1fr; }
+            .results-grid { grid-template-columns: 1fr; }
+            .card { flex-direction: column; align-items: center; text-align: center; }
+            .actions-bar { flex-direction: column; }
+            .modal { padding: 1.5rem; width: 95%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo" onclick="location.href='index.html'"><i data-lucide="zap"></i> PQube <span>LeadGen</span></div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link"><i data-lucide="layout-grid"></i> Dashboard</a>
+                <a href="brandfinder.html" class="nav-link active"><i data-lucide="briefcase"></i> Brand Finder</a>
+                <a href="leadfinder.html" class="nav-link"><i data-lucide="search"></i> Lead Finder</a>
+                <a href="adchecker.html" class="nav-link"><i data-lucide="radio"></i> Ad Checker</a>
+                <button class="btn-secondary" id="historyBtn" style="padding: 8px 16px;"><i data-lucide="archive"></i> Recent (<span id="historyCount">0</span>)</button>
+                <button class="btn-secondary" id="settingsBtn" style="padding: 8px;"><i data-lucide="settings"></i></button>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero" id="input-section">
+                <h1>Brand <span>Intelligence</span></h1>
+                <p>Deep-dive research into specific business brands and their infrastructure.</p>
+            </section>
+
+            <div class="search-container" id="search-container">
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <label for="bizName">Brand / Business Name</label>
+                        <input type="text" id="bizName" placeholder="e.g. Starbucks" autocomplete="off">
+                        <span id="nameError" style="color:var(--danger);font-size:0.7rem;display:none;margin-top:4px;">Please enter a brand name</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="location">Target Location</label>
+                        <input type="text" id="location" placeholder="e.g. Chennai, India" autocomplete="off">
+                        <span id="locError" style="color:var(--danger);font-size:0.7rem;display:none;margin-top:4px;">Please enter a location</span>
+                    </div>
+                </div>
+                <button class="btn-generate" id="generateBtn"><i data-lucide="zap"></i> ANALYZE BRAND</button>
+            </div>
+
+            <section class="loading-section" id="loading-section">
+                <div class="loader"></div>
+                <div class="loading-text" id="loading-text">Initializing Scrapers...</div>
+                <div style="width:100%;max-width:400px;height:4px;background:var(--glass-border);border-radius:10px;overflow:hidden;margin-top:1rem;">
+                    <div id="progress-fill" style="width:0%;height:100%;background:var(--cyan);transition:width 0.3s ease;box-shadow:0 0 10px var(--cyan);"></div>
+                </div>
+                <div id="loading-lines" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);text-align:center;max-width:500px;margin-top:1rem;"></div>
+            </section>
+
+            <section class="results-section" id="results-section">
+                <div class="results-grid" id="results-grid"></div>
+                <div class="actions-bar">
+                    <button class="btn-secondary" id="aiBtn" style="display:none;color:var(--warning);border-color:rgba(255,170,0,0.3);"><i data-lucide="sparkles"></i> AI Analysis</button>
+                    <button class="btn-secondary" id="exportBtn"><i data-lucide="download"></i> Export Data</button>
+                    <button class="btn-secondary" id="copyBtn"><i data-lucide="copy"></i> Copy Lead</button>
+                    <button class="btn-secondary" id="resetBtn" style="border-style:dashed;"><i data-lucide="refresh-cw"></i> New Search</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal">
+            <h2 style="margin-bottom:1rem;display:flex;align-items:center;gap:12px;"><i data-lucide="archive" style="color:var(--cyan);"></i> Recent Research</h2>
+            <div id="historyList" style="display:flex;flex-direction:column;gap:12px;margin-bottom:2rem;"></div>
+            <div style="display:flex;gap:12px;">
+                <button class="btn-secondary" onclick="clearHistory()" style="flex:1;color:var(--danger);border-color:rgba(255,68,102,0.2);">Clear All</button>
+                <button class="btn-generate" onclick="closeHistory()" style="flex:1;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Modal -->
+    <div class="modal-overlay" id="aiModal">
+        <div class="modal">
+            <h2 style="margin-bottom:1.5rem;display:flex;align-items:center;gap:12px;"><i data-lucide="sparkles" style="color:var(--warning);"></i> Intelligence Assessment</h2>
+            <div id="aiContent" style="font-size:1rem;line-height:1.7;color:var(--text-main);background:rgba(255,255,255,0.02);padding:1.5rem;border-radius:16px;border-left:4px solid var(--cyan);white-space:pre-wrap;"></div>
+            <button class="btn-generate" onclick="closeAI()" style="margin-top:2rem;">Acknowledge</button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <h2 style="margin-bottom:1.5rem;"><i data-lucide="settings"></i> API Config</h2>
+            <div class="input-wrapper" style="margin-bottom:1.5rem;">
+                <label>Serper API Key</label>
+                <input type="password" id="serperInput" placeholder="...">
+            </div>
+            <div class="input-wrapper" style="margin-bottom:1.5rem;">
+                <label>OpenRouter API Key</label>
+                <input type="password" id="apiKeyInput" placeholder="...">
+            </div>
+            <div class="input-wrapper" style="margin-bottom:2rem;">
+                <label>AI Model</label>
+                <input type="text" id="modelInput" placeholder="nvidia/nemotron-3-super...">
+            </div>
+            <button class="btn-generate" id="saveKeyBtn">Save Configuration</button>
+        </div>
+    </div>
+
+    <div id="toast">Copied to clipboard!</div>
+
+    <script>
+        // --- Core Logic (Keeping original functionality as requested) ---
+        const STORAGE_KEY_OR = 'pqube_openrouter_key';
+        const STORAGE_KEY_SERPER = 'pqube_serper_key';
+        const MODEL_STORAGE_KEY = 'pqube_model';
+        const HISTORY_KEY = 'pqube_brandfinder_history_v2';
+        const DEFAULT_MODEL = 'nvidia/nemotron-3-super-120b-a12b:free';
+
+        const $ = id => document.getElementById(id);
+        const el = {
+            bizName: $('bizName'), location: $('location'), generateBtn: $('generateBtn'),
+            inputSection: $('input-section'), loadingSection: $('loading-section'),
+            resultsSection: $('results-section'), resultsGrid: $('results-grid'),
+            progressFill: $('progress-fill'), loadingText: $('loading-text'),
+            toast: $('toast'), settingsBtn: $('settingsBtn'), settingsModal: $('settingsModal'),
+            apiKeyInput: $('apiKeyInput'), serperInput: $('serperInput'), modelInput: $('modelInput'),
+            saveKeyBtn: $('saveKeyBtn'), historyBtn: $('historyBtn'), historyModal: $('historyModal'), historyCount: $('historyCount'),
+            aiBtn: $('aiBtn'), exportBtn: $('exportBtn'), copyBtn: $('copyBtn'), resetBtn: $('resetBtn')
+        };
+
+        let currentResult = null;
+
+        lucide.createIcons();
+
+        function getORKey() { return localStorage.getItem(STORAGE_KEY_OR) || ''; }
+        function saveORKey(k) { localStorage.setItem(STORAGE_KEY_OR, k); }
+        function getSerperKey() { return localStorage.getItem(STORAGE_KEY_SERPER) || ''; }
+        function saveSerperKey(k) { localStorage.setItem(STORAGE_KEY_SERPER, k); }
+        function getModel() { return localStorage.getItem(MODEL_STORAGE_KEY) || DEFAULT_MODEL; }
+        function saveModel(m) { localStorage.setItem(MODEL_STORAGE_KEY, m); }
+
+        function showToast(m) { el.toast.textContent = m; el.toast.classList.add('show'); setTimeout(() => el.toast.classList.remove('show'), 2000); }
+        function updateUI() {
+            const orK = getORKey(), sK = getSerperKey(), model = getModel();
+            el.apiKeyInput.value = orK; el.serperInput.value = sK; el.modelInput.value = model;
+            renderHistory();
+        }
+
+        function openSettings() { el.settingsModal.classList.add('active'); }
+        function closeSettings() { el.settingsModal.classList.remove('active'); }
+        function openHistory() { el.historyModal.classList.add('active'); }
+        function closeHistory() { el.historyModal.classList.remove('active'); }
+        function openAI() { if(currentResult?.aiSummary) { $('aiContent').textContent = currentResult.aiSummary; $('aiModal').classList.add('active'); } }
+        function closeAI() { $('aiModal').classList.remove('active'); }
+
+        async function serperSearch(query, endpoint = 'search') {
+            const key = getSerperKey();
+            const resp = await fetch(`https://google.serper.dev/${endpoint}`, {
+                method: 'POST',
+                headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ q: query })
+            });
+            if (!resp.ok) throw new Error('Search failed. Check your API key.');
+            return resp.json();
+        }
+
+        async function gatherData(bizName, location) {
+            const query = `${bizName} ${location}`;
+            const [general, places] = await Promise.all([
+                serperSearch(query),
+                serperSearch(query, 'places').catch(() => null)
+            ]);
+
+            const adsFound = !!general.ads?.length;
+            const branches = (places?.places || []).map(p => ({
+                name: p.title || p.name,
+                address: p.address,
+                phone: p.phoneNumber || 'N/A',
+                rating: p.rating || 'N/A',
+                reviews: p.reviewsCount || p.ratingCount || 0,
+                website: p.website || '',
+                mapsUrl: p.googleMapsUrl || '#'
+            }));
+
+            // --- Thoughtful Social/Email Enrichment ---
+            const social = { email: 'Not found', instagram: 'Not found', facebook: 'Not found', website: 'Not found' };
+            const cleanName = bizName.replace(/[®™]/g, '').trim();
+
+            function extract(items) {
+                for (const item of (items || [])) {
+                    const link = (item.link || '').toLowerCase();
+                    const snip = (item.snippet || '') + ' ' + (item.title || '');
+                    
+                    if (social.website === 'Not found' && link.startsWith('http') && !link.includes('google.com') && !link.includes('facebook') && !link.includes('instagram')) {
+                        social.website = item.link;
+                    }
+                    if (social.email === 'Not found') {
+                        const m = snip.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+                        if (m) social.email = m[0];
+                    }
+                    if (social.instagram === 'Not found' && link.includes('instagram.com/') && !link.includes('sharer')) {
+                        social.instagram = item.link;
+                    }
+                    if (social.facebook === 'Not found' && link.includes('facebook.com/') && !link.includes('sharer')) {
+                        social.facebook = item.link;
+                    }
+                }
+            }
+
+            // Phase 1: General search snippets
+            extract(general.organic);
+
+            // Phase 2: Targeted Email/Social Search
+            if (social.email === 'Not found' || social.instagram === 'Not found') {
+                const deep = await serperSearch(`"${cleanName}" ${location} "email" OR "contact" OR "instagram"`, 'search');
+                extract(deep.organic);
+            }
+
+            // Phase 3: Site-specific search if domain found
+            if (social.website !== 'Not found') {
+                try {
+                    const domain = new URL(social.website).hostname.replace('www.', '');
+                    const siteDeep = await serperSearch(`site:${domain} "email" OR "contact" OR "instagram"`, 'search');
+                    extract(siteDeep.organic);
+                } catch (e) {}
+            }
+
+            return { bizName, location, branches, adsFound, social };
+        }
+
+        async function generateAI(data) {
+            const key = getORKey();
+            if (!key) return '';
+            const prompt = `Analyze this brand lead: ${data.bizName} in ${data.location}. Found ${data.branches.length} locations. Ads detected: ${data.adsFound}. Website: ${data.social.website}. Provide a 3-sentence quality assessment for a sales pitch.`;
+            
+            try {
+                const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model: getModel(), messages: [{role:'user', content: prompt}] })
+                });
+                const res = await resp.json();
+                return res.choices[0].message.content;
+            } catch (e) { return 'AI Analysis unavailable.'; }
+        }
+
+        async function handleSearch() {
+            const name = el.bizName.value.trim();
+            const loc = el.location.value.trim();
+            if(!name || !loc) return;
+
+            el.inputSection.style.display = 'none';
+            $('search-container').style.display = 'none';
+            el.loadingSection.style.display = 'flex';
+            
+            try {
+                el.progressFill.style.width = '20%';
+                el.loadingText.textContent = 'Gathering Search Data...';
+                const data = await gatherData(name, loc);
+                
+                el.progressFill.style.width = '60%';
+                el.loadingText.textContent = 'Enriching with AI...';
+                const ai = await generateAI(data);
+                
+                el.progressFill.style.width = '100%';
+                setTimeout(() => {
+                    el.loadingSection.style.display = 'none';
+                    el.resultsSection.style.display = 'block';
+                    currentResult = { ...data, aiSummary: ai };
+                    renderCards(currentResult);
+                    saveToHistory(currentResult);
+                }, 500);
+            } catch (e) {
+                alert(e.message);
+                resetForm();
+            }
+        }
+
+        function renderCards(data) {
+            el.resultsGrid.innerHTML = '';
+            const soc = data.social;
+            const items = [
+                { label: 'Brand Name', val: data.bizName, icon: 'briefcase' },
+                { label: 'Location', val: data.location, icon: 'map-pin' },
+                { label: 'Email', val: soc.email, icon: 'mail' },
+                { label: 'Website', val: `<a href="${soc.website}" target="_blank">${soc.website}</a>`, icon: 'globe' },
+                { label: 'Instagram', val: `<a href="${soc.instagram}" target="_blank">${soc.instagram}</a>`, icon: 'instagram' },
+                { label: 'Facebook', val: `<a href="${soc.facebook}" target="_blank">${soc.facebook}</a>`, icon: 'facebook' },
+                { label: 'Google Maps', val: `<a href="https://www.google.com/maps/search/${encodeURIComponent(data.bizName + ' ' + data.location)}" target="_blank">View Brand on Maps</a>`, icon: 'map' },
+                { label: 'Total Reviews', val: `<span style="color:var(--cyan);">${data.branches.reduce((s, b) => s + (parseInt(b.reviews) || 0), 0)}</span> reviews across branches`, icon: 'star' },
+                { label: 'Google Ads', val: data.adsFound ? '<span class="badge badge-success">ACTIVE</span>' : '<span class="badge badge-danger">INACTIVE</span>', icon: 'megaphone' }
+            ];
+
+            items.forEach(it => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<div class="card-icon"><i data-lucide="${it.icon}"></i></div><div class="card-content"><span class="card-label">${it.label}</span><div class="card-value">${it.val}</div></div>`;
+                el.resultsGrid.appendChild(card);
+            });
+
+            if(data.branches.length > 0) {
+                const tableCard = document.createElement('div');
+                tableCard.className = 'card card-full';
+                const rows = data.branches.map(b => `
+                    <tr>
+                        <td>${b.name}</td>
+                        <td>${b.address}</td>
+                        <td>${b.phone}</td>
+                        <td><span style="color:gold;">${b.rating}★</span></td>
+                        <td><span style="font-size:0.75rem;color:var(--cyan);background:rgba(0,245,255,0.08);padding:2px 6px;border-radius:4px;font-weight:700;">${b.reviews} reviews</span></td>
+                        <td>
+                            <div style="display:flex;gap:8px;">
+                                <a href="${b.mapsUrl}" target="_blank" style="color:var(--warning);text-decoration:none;font-size:0.8rem;display:flex;align-items:center;gap:4px;"><i data-lucide="map-pin" style="width:12px;"></i> Map</a>
+                                <a href="${b.website}" target="_blank" style="color:var(--cyan);text-decoration:none;font-size:0.8rem;display:flex;align-items:center;gap:4px;"><i data-lucide="external-link" style="width:12px;"></i> Site</a>
+                            </div>
+                        </td>
+                    </tr>`).join('');
+                tableCard.innerHTML = `
+                    <div class="card-content">
+                        <span class="card-label">Identified Branch Locations (${data.branches.length})</span>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>Name</th><th>Address</th><th>Phone</th><th>Rating</th><th>Reviews</th><th>Actions</th></tr></thead>
+                                <tbody>${rows}</tbody>
+                            </table>
+                        </div>
+                    </div>`;
+                el.resultsGrid.appendChild(tableCard);
+            }
+
+            if(data.aiSummary) el.aiBtn.style.display = 'flex';
+            lucide.createIcons();
+        }
+
+        function saveToHistory(data) {
+            let hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            // Filter out existing entry with same name to move it to top
+            hist = hist.filter(h => h.bizName.toLowerCase() !== data.bizName.toLowerCase());
+            hist.unshift({ ...data, id: Date.now() });
+            // Keep only recent 5
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(hist.slice(0, 5)));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            el.historyCount.textContent = hist.length;
+            $('historyList').innerHTML = hist.map(h => `
+                <div style="background:rgba(255,255,255,0.03);padding:1rem;border-radius:12px;border:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="loadHistoryItem(${h.id})">
+                    <div>
+                        <div style="font-weight:700;">${h.bizName}</div>
+                        <div style="font-size:0.7rem;color:var(--text-muted);">${h.location}</div>
+                    </div>
+                    <i data-lucide="chevron-right" style="width:16px;color:var(--cyan);"></i>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.loadHistoryItem = (id) => {
+            const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            const item = hist.find(h => h.id === id);
+            if(item) {
+                currentResult = item;
+                el.inputSection.style.display = 'none';
+                $('search-container').style.display = 'none';
+                el.resultsSection.style.display = 'block';
+                renderCards(item);
+                closeHistory();
+            }
+        };
+
+        function clearHistory() { localStorage.removeItem(HISTORY_KEY); renderHistory(); }
+        function resetForm() { el.resultsSection.style.display = 'none'; el.inputSection.style.display = 'block'; $('search-container').style.display = 'block'; el.bizName.value = ''; el.location.value = ''; }
+
+        el.generateBtn.addEventListener('click', handleSearch);
+        el.settingsBtn.addEventListener('click', openSettings);
+        el.saveKeyBtn.addEventListener('click', () => { saveORKey(el.apiKeyInput.value); saveSerperKey(el.serperInput.value); saveModel(el.modelInput.value); closeSettings(); showToast('Saved!'); });
+        el.historyBtn.addEventListener('click', openHistory);
+        el.aiBtn.addEventListener('click', openAI);
+        el.resetBtn.addEventListener('click', resetForm);
+        el.copyBtn.addEventListener('click', () => {
+            if(!currentResult) return;
+            const text = `BRAND: ${currentResult.bizName}\nWEBSITE: ${currentResult.social.website}\nEMAIL: ${currentResult.social.email}`;
+            navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>

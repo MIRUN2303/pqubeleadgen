@@ -1,0 +1,10 @@
+# VS Code settings
+.vscode/
+
+# OS generated files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Log files
+*.log

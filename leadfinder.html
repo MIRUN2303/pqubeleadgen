@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PQube LeadGen | Lead Finder</title>
+    <link rel="icon" type="image/png" href="pqube-thumbnail.png">
+    <meta property="og:image" content="pqube-thumbnail.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="pqube-thumbnail.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-deep: #05070a;
+            --bg-card: #0d1117;
+            --cyan: #00f5ff;
+            --cyan-glow: rgba(0, 245, 255, 0.3);
+            --text-main: #e6edf3;
+            --text-muted: #8b949e;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff4466;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-main: 'Outfit', 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 245, 255, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 245, 255, 0.03) 0%, transparent 40%);
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; letter-spacing: -1px; }
+        .logo span { color: var(--cyan); text-shadow: 0 0 10px var(--cyan-glow); }
+        
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-link { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: var(--transition); display: flex; align-items: center; gap: 6px; }
+        .nav-link:hover, .nav-link.active { color: var(--cyan); }
+        .nav-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); color: white; padding: 8px 16px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.8rem; transition: var(--transition); }
+        .nav-btn:hover { background: rgba(255,255,255,0.08); border-color: var(--cyan); }
+
+        .hero { text-align: center; margin-bottom: 4rem; }
+        .hero h1 { font-size: 3.5rem; font-weight: 800; margin-bottom: 1rem; letter-spacing: -2px; line-height: 1.1; }
+        .hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+
+        .search-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            padding: 2.5rem;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .search-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+        }
+        .search-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.5rem; align-items: flex-end; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-group label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 18px; }
+        input {
+            width: 100%;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--glass-border);
+            padding: 14px 14px 14px 44px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-family: var(--font-main);
+            transition: var(--transition);
+        }
+        input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 15px rgba(0, 245, 255, 0.1); }
+        .find-btn {
+            background: var(--cyan);
+            color: var(--bg-deep);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: var(--font-main);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .find-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px var(--cyan-glow); filter: brightness(1.1); }
+
+        .loading-section { display: none; flex-direction: column; align-items: center; gap: 1.5rem; margin: 4rem 0; }
+        .loader { width: 48px; height: 48px; border: 3px solid var(--glass-border); border-top-color: var(--cyan); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { font-family: var(--font-mono); color: var(--cyan); font-size: 0.9rem; }
+
+        .results-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; }
+        .results-header h2 { font-size: 1.8rem; font-weight: 700; }
+        .results-count { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem; }
+
+        .lead-table-container { 
+            background: var(--bg-card); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 20px; 
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .lead-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .lead-table th { background: rgba(255, 255, 255, 0.02); padding: 1.2rem 1rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--glass-border); }
+        .lead-table td { padding: 1.2rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.04); vertical-align: middle; cursor: pointer; transition: var(--transition); }
+        .lead-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+        .lead-table tr.lead-expanded { background: rgba(0, 245, 255, 0.08); }
+        .lead-table .score-cell { font-weight: 700; font-family: var(--font-mono); text-align: center; }
+        .score-high { color: var(--success); }
+        .score-medium { color: var(--warning); }
+        .score-low { color: var(--danger); }
+        .rating-stars { color: gold; }
+        .rank-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-family: var(--font-mono); font-weight: 700; }
+        .rank-low { background: rgba(0, 255, 136, 0.15); color: var(--success); border: 1px solid var(--success); }
+        .rank-med { background: rgba(255, 170, 0, 0.15); color: var(--warning); border: 1px solid var(--warning); }
+        .rank-high { background: rgba(255, 68, 102, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+
+        .lead-detail { display: none; }
+        .lead-detail.open { display: table-row; }
+        .lead-detail td { padding: 0; }
+        .detail-panel { padding: 1.5rem 2rem; background: rgba(0, 0, 0, 0.2); border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+        .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+        .detail-item .dl { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+        .detail-item .dv { font-size: 0.85rem; color: var(--text-main); word-break: break-word; }
+        .detail-item .dv a { color: var(--cyan); text-decoration: none; }
+        .detail-item .dv a:hover { text-decoration: underline; }
+
+        .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+        .btn-action { background: var(--glass-bg); border: 1px solid var(--glass-border); color: white; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.85rem; }
+        .btn-action:hover { background: rgba(255, 255, 255, 0.08); border-color: white; }
+        .btn-danger { background: rgba(255, 68, 102, 0.1); border: 1px solid rgba(255, 68, 102, 0.3); color: var(--danger); }
+        .btn-danger:hover { background: rgba(255, 68, 102, 0.2); }
+
+        #toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--cyan); color: var(--bg-deep); padding: 12px 24px; border-radius: 8px; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); transform: translateY(100px); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; font-family: var(--font-mono); }
+        #toast.show { transform: translateY(0); }
+
+        footer { margin-top: 4rem; text-align: center; padding-bottom: 2rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 2rem; }
+
+        .error-card { background: rgba(255, 68, 102, 0.05); border: 1px solid rgba(255, 68, 102, 0.3); color: var(--danger); padding: 2rem; border-radius: 16px; text-align: center; margin-bottom: 2rem; }
+
+        .no-results { text-align: center; padding: 3rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+        .filters { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .filter-group { display: flex; align-items: center; gap: 8px; background: var(--glass-bg); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--glass-border); }
+        .filter-group label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; }
+        .filter-group select { background: transparent; border: none; color: var(--cyan); font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer; outline: none; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; backdrop-filter: blur(8px); align-items: center; justify-content: center; }
+        .modal-content { background: var(--bg-card); border: 1px solid var(--glass-border); padding: 3rem; border-radius: 24px; width: 100%; max-width: 500px; position: relative; }
+        .modal-close { position: absolute; top: 1.5rem; right: 1.5rem; color: var(--text-muted); cursor: pointer; transition: var(--transition); }
+        .modal-close:hover { color: white; }
+
+        .pagination { display: flex; justify-content: center; gap: 8px; margin: 2rem 0; }
+        .page-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-muted); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-family: var(--font-mono); font-size: 0.8rem; transition: var(--transition); }
+        .page-btn:hover, .page-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 245, 255, 0.1); }
+
+        .spin { animation: spin 1s linear infinite; display: inline-block; }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            header { flex-direction: column; gap: 1.5rem; text-align: center; }
+            .nav-links { flex-direction: column; gap: 1rem; width: 100%; }
+            .nav-btn { width: 100%; justify-content: center; }
+            .hero h1 { font-size: 2.5rem; }
+            .search-card { padding: 1.5rem; }
+            .search-grid { grid-template-columns: 1fr; }
+            .find-btn { width: 100%; justify-content: center; }
+            .results-header { flex-direction: column; align-items: stretch; gap: 1.5rem; }
+            .filters { flex-direction: column; }
+            .filter-group { width: 100%; justify-content: space-between; }
+            .filter-group select { flex-grow: 1; text-align: right; }
+            .actions { flex-direction: column; }
+            .btn-action { width: 100%; justify-content: center; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .modal-content { padding: 1.5rem; width: 95%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo" onclick="location.href='index.html'" style="cursor:pointer;"><i data-lucide="zap"></i> PQube <span>LeadGen</span></div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link"><i data-lucide="layout-grid"></i> Dashboard</a>
+                <a href="brandfinder.html" class="nav-link"><i data-lucide="briefcase"></i> Brand Finder</a>
+                <a href="leadfinder.html" class="nav-link active"><i data-lucide="search"></i> Lead Finder</a>
+                <a href="adchecker.html" class="nav-link"><i data-lucide="radio"></i> Ad Checker</a>
+                <button class="nav-btn" id="savedBtn"><i data-lucide="history"></i> Saved</button>
+                <button class="nav-btn" id="settingsBtn"><i data-lucide="settings"></i></button>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <h1>Find Untapped <span>Leads</span></h1>
+            <p>Targeting low-visibility businesses with high potential. Using deep search to find clients before your competitors do.</p>
+        </section>
+
+        <div class="search-card">
+            <div class="search-grid">
+                <div class="input-group">
+                    <label>Sector / Business Type</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="tag"></i>
+                        <input type="text" id="sector" placeholder="e.g. Pre School, Yoga Studio...">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Location / City</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="map-pin"></i>
+                        <input type="text" id="location" placeholder="e.g. Indiranagar, Bangalore...">
+                    </div>
+                </div>
+                <button class="find-btn" id="findBtn">
+                    <i data-lucide="search"></i> Find Leads
+                </button>
+            </div>
+        </div>
+
+        <div class="loading-section" id="loadingSection">
+            <div class="loader"></div>
+            <div class="loading-text" id="loadingLines">> Initializing search sequence...</div>
+        </div>
+
+        <div id="resultsSection" style="display: none;">
+            <div class="results-header">
+                <div>
+                    <h2 id="resultTitle">Found Leads</h2>
+                    <div class="results-count" id="resultCount"></div>
+                </div>
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Max Rating</label>
+                        <select id="ratingFilter">
+                            <option value="5">All Ratings</option>
+                            <option value="4.5">4.5 & Under</option>
+                            <option value="4">4.0 & Under</option>
+                            <option value="3.5">3.5 & Under</option>
+                            <option value="0">0 Reviews Only</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Sort By</label>
+                        <select id="sortSelect">
+                            <option value="score">Lead Score (Best First)</option>
+                            <option value="reviews">Fewest Reviews First</option>
+                            <option value="rating">Lowest Rating First</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lead-table-container">
+                <table class="lead-table">
+                    <thead>
+                        <tr>
+                            <th style="width:30px;">#</th>
+                            <th>Business Name</th>
+                            <th>Contact Information</th>
+                            <th>Social Profiles</th>
+                            <th style="text-align:center;width:70px;">Reviews</th>
+                            <th style="text-align:center;width:80px;">Lead Score</th>
+                            <th style="text-align:center;width:60px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="pagination"></div>
+
+            <div class="actions">
+                <button class="btn-action" id="loadMoreBtn"><i data-lucide="plus-circle"></i> Load More from Google</button>
+                <button class="btn-action" id="exportBtn"><i data-lucide="download"></i> Export to CSV</button>
+                <button class="btn-action btn-danger" id="resetBtn"><i data-lucide="trash-2"></i> Reset Search</button>
+            </div>
+        </div>
+
+        <footer>
+            &copy; 2026 PQube LeadGen. Deep Space Lead Intelligence System.
+        </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <i data-lucide="x" class="modal-close" onclick="closeSettings()"></i>
+            <h2 style="margin-bottom: 2rem; letter-spacing: -1px;">System <span>Settings</span></h2>
+            <div class="input-group" style="margin-bottom: 2rem;">
+                <label>Serper.dev API Key</label>
+                <div class="input-wrapper">
+                    <i data-lucide="key"></i>
+                    <input type="password" id="apiKeyInput" placeholder="Enter your Serper.dev key">
+                </div>
+                <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 8px;">Find your key at <a href="https://serper.dev" target="_blank" style="color: var(--cyan);">serper.dev</a></p>
+            </div>
+            <button class="find-btn" style="width: 100%; justify-content: center;" id="saveKeyBtn">Save Configuration</button>
+        </div>
+    </div>
+
+    <!-- Saved Modal -->
+    <div class="modal" id="savedModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <i data-lucide="x" class="modal-close" onclick="closeSaved()"></i>
+            <h2 style="margin-bottom: 1.5rem;">Recent <span>Searches</span></h2>
+            <div id="savedList" style="max-height: 400px; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        lucide.createIcons();
+
+        const $ = id => document.getElementById(id);
+        const el = {
+            sector: $('sector'),
+            location: $('location'),
+            findBtn: $('findBtn'),
+            loadingSection: $('loadingSection'),
+            loadingLines: $('loadingLines'),
+            resultsSection: $('resultsSection'),
+            resultTitle: $('resultTitle'),
+            resultCount: $('resultCount'),
+            tableBody: $('tableBody'),
+            exportBtn: $('exportBtn'),
+            resetBtn: $('resetBtn'),
+            loadMoreBtn: $('loadMoreBtn'),
+            ratingFilter: $('ratingFilter'),
+            sortSelect: $('sortSelect'),
+            settingsBtn: $('settingsBtn'),
+            settingsModal: $('settingsModal'),
+            apiKeyInput: $('apiKeyInput'),
+            saveKeyBtn: $('saveKeyBtn'),
+            pagination: $('pagination')
+        };
+
+        let allPlaces = [];
+        let currentPage = 1;
+        const pageSize = 10;
+        let lastSearchPage = 4;
+
+        // --- Auth & Storage ---
+        const getKey = () => localStorage.getItem('serper_key') || '';
+        const saveKey = (key) => localStorage.setItem('serper_key', key);
+        const updateUI = () => { el.apiKeyInput.value = getKey(); };
+        const openSettings = () => el.settingsModal.style.display = 'flex';
+        const closeSettings = () => el.settingsModal.style.display = 'none';
+
+        const getSaved = () => JSON.parse(localStorage.getItem('saved_leads') || '[]');
+        const addSaved = (sector, loc, leads) => {
+            let saved = getSaved();
+            // Filter duplicates: same sector and same location
+            saved = saved.filter(s => !(s.sector.toLowerCase() === sector.toLowerCase() && s.loc.toLowerCase() === loc.toLowerCase()));
+            saved.unshift({ sector, loc, leads, date: new Date().toISOString(), id: Date.now() });
+            // Keep only recent 5
+            localStorage.setItem('saved_leads', JSON.stringify(saved.slice(0, 5)));
+            updateSavedCount();
+        };
+        const updateSavedCount = () => {
+            const count = getSaved().length;
+            $('savedBtn').innerHTML = `<i data-lucide="history"></i> Saved (${count})`;
+            lucide.createIcons();
+        };
+        const openSaved = () => {
+            const list = getSaved();
+            const container = $('savedList');
+            container.innerHTML = list.length ? '' : '<p style="color:var(--text-muted);text-align:center;padding:2rem;">No saved searches yet.</p>';
+            list.forEach(item => {
+                const div = document.createElement('div');
+                div.style.background = 'var(--glass-bg)';
+                div.style.border = '1px solid var(--glass-border)';
+                div.style.padding = '1rem';
+                div.style.borderRadius = '12px';
+                div.style.marginBottom = '1rem';
+                div.style.display = 'flex';
+                div.style.justifyContent = 'space-between';
+                div.style.alignItems = 'center';
+                div.innerHTML = `
+                    <div>
+                        <div style="font-weight:700;color:var(--cyan);">${item.sector}</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">${item.loc} • ${item.leads.length} leads</div>
+                    </div>
+                    <button class="nav-btn" onclick="loadSaved(${item.id})">Load</button>
+                `;
+                container.appendChild(div);
+            });
+            $('savedModal').style.display = 'flex';
+        };
+        const closeSaved = () => $('savedModal').style.display = 'none';
+        window.loadSaved = (id) => {
+            const item = getSaved().find(x => x.id === id);
+            if (item) {
+                allPlaces = item.leads;
+                el.sector.value = item.sector;
+                el.location.value = item.loc;
+                el.resultTitle.textContent = `${item.leads.length} leads in "${item.sector}" — ${item.loc}`;
+                el.resultsSection.style.display = 'block';
+                closeSaved();
+                applyFilters();
+            }
+        };
+
+        // --- Logic ---
+        function showToast(msg) {
+            const t = $('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function renderStars(rating) {
+            if (!rating) return '—';
+            const r = parseFloat(rating);
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += i <= Math.round(r) ? '★' : '☆';
+            }
+            return stars;
+        }
+
+        function getLeadLevel(score) {
+            if (score >= 80) return 'high';
+            if (score >= 50) return 'medium';
+            return 'low';
+        }
+
+        function getRankClass(score) {
+            if (score >= 80) return 'rank-low'; // "Low visibility" is a high priority lead
+            if (score >= 50) return 'rank-med';
+            return 'rank-high';
+        }
+
+        function calcLeadScore(place, pageNum) {
+            let score = 50;
+            const rating = parseFloat(place.rating) || 0;
+            const reviews = parseInt(place.reviewsCount || place.ratingCount || 0);
+
+            // Prioritize businesses with low or no reviews
+            if (reviews === 0) score += 40;
+            else if (reviews < 5) score += 30;
+            else if (reviews < 20) score += 20;
+            else if (reviews > 100) score -= 20;
+
+            // Rating adjustment
+            if (rating > 0) {
+                if (rating < 3.5) score += 10;
+                if (rating > 4.5) score -= 10;
+            }
+
+            // Depth adjustment: businesses deeper in search are often less optimized
+            if (pageNum > 1) score += (pageNum * 5);
+
+            // Source penalty: if it's already a high-ranking Google result (page 1), it's likely less of a 'neglected' lead
+            if (pageNum === 1 && rating > 4.2 && reviews > 50) score -= 20;
+
+            // Contact Bonus: Leads with phone numbers or websites are much "better" as you can actually reach them
+            if (place.phoneNumber) score += 10;
+            if (place.website && !place.website.includes('google.com')) score += 5;
+
+            return Math.max(0, Math.min(100, score));
+        }
+
+        async function serperPlaces(query, page = 1) {
+            const resp = await fetch('https://google.serper.dev/places', {
+                method: 'POST',
+                headers: { 'X-API-KEY': getKey(), 'Content-Type': 'application/json' },
+                body: JSON.stringify({ q: query, page })
+            });
+            if (!resp.ok) {
+                const t = await resp.text().catch(() => '');
+                throw new Error(`Places API error (${resp.status}): ${t}`);
+            }
+            return resp.json();
+        }
+
+        function sortPlaces(places, sortBy) {
+            const p = [...places];
+            if (sortBy === 'score') return p.sort((a, b) => b._score - a._score);
+            if (sortBy === 'reviews') return p.sort((a, b) => (parseInt(a.reviewsCount || 0)) - (parseInt(b.reviewsCount || 0)));
+            if (sortBy === 'rating') return p.sort((a, b) => (parseFloat(a.rating) || 0) - (parseFloat(b.rating) || 0));
+            return p;
+        }
+
+        function renderPagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / pageSize);
+            let html = '';
+            
+            html += `<button class="nav-btn" ${currentPage === 1 ? 'disabled style="opacity:0.3"' : ''} onclick="changePage(${currentPage - 1})"><i data-lucide="chevron-left" style="width:14px;height:14px;"></i></button>`;
+            
+            // Show max 5 page numbers
+            let start = Math.max(1, currentPage - 2);
+            let end = Math.min(totalPages, start + 4);
+            if (end - start < 4) start = Math.max(1, end - 4);
+
+            for (let i = start; i <= end; i++) {
+                html += `<button class="nav-btn" style="${i === currentPage ? 'border-color:var(--cyan);color:var(--cyan);background:rgba(0,245,255,0.1)' : ''}" onclick="changePage(${i})">${i}</button>`;
+            }
+
+            html += `<button class="nav-btn" ${currentPage === totalPages ? 'disabled style="opacity:0.3"' : ''} onclick="changePage(${currentPage + 1})"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></button>`;
+            
+            el.pagination.innerHTML = html;
+            lucide.createIcons({ props: { "stroke-width": 2 }, nameAttr: 'data-lucide', container: el.pagination });
+        }
+
+        function changePage(p) {
+            currentPage = p;
+            applyFilters();
+            window.scrollTo({ top: el.resultsSection.offsetTop - 50, behavior: 'smooth' });
+        }
+
+        function renderTable(places) {
+            el.tableBody.innerHTML = '';
+            if (places.length === 0) {
+                el.tableBody.innerHTML = '<tr><td colspan="7" class="no-results">No businesses match the filters.</td></tr>';
+                el.resultCount.textContent = '0 leads found';
+                el.pagination.innerHTML = '';
+                return;
+            }
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageData = places.slice(start, end);
+
+            el.resultCount.textContent = `${places.length} lead${places.length > 1 ? 's' : ''} found (Page ${currentPage} of ${Math.ceil(places.length / pageSize)})`;
+
+            pageData.forEach((p, i) => {
+                const globalIndex = start + i;
+                const score = p._score;
+                const level = getLeadLevel(score);
+                const rankCls = getRankClass(score);
+                const social = p._social || {};
+                const isScanning = p._scanning === true;
+
+                // Contact display
+                const email = social.email && !social.email.startsWith('No ') ? social.email : null;
+                const phone = p.phoneNumber || social.phone || null;
+                const web = social.website && !social.website.startsWith('No ') ? social.website : (p.website && !p.website.startsWith('No ') ? p.website : null);
+
+                // Social handles extraction
+                const getHandle = (url) => {
+                    if (!url || url.startsWith('No ')) return null;
+                    try {
+                        const path = new URL(url).pathname.replace(/\/$/, '');
+                        return '@' + path.split('/').pop();
+                    } catch { return 'Link'; }
+                };
+                const insta = getHandle(social.instagram);
+                const fb = getHandle(social.facebook);
+
+                const tr = document.createElement('tr');
+                tr.dataset.index = globalIndex;
+                tr.innerHTML = `
+                    <td style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">${globalIndex + 1}</td>
+                    <td>
+                        <strong>${p.title || p.name || 'Unknown'}</strong><br>
+                        <span style="font-size:0.65rem;color:var(--text-muted);">${p.address ? p.address.split(',')[0] : 'No address'}</span>
+                    </td>
+                    <td style="font-family:var(--font-mono);font-size:0.75rem;">
+                        <div style="display:flex;flex-direction:column;gap:2px;">
+                            <span style="color:${phone ? 'var(--text-main)' : 'var(--text-muted)'};"><i data-lucide="phone" style="width:10px;height:10px;margin-right:4px;"></i>${phone || '—'}</span>
+                            <span style="color:${email ? 'var(--cyan)' : 'var(--text-muted)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px;" title="${email || ''}"><i data-lucide="mail" style="width:10px;height:10px;margin-right:4px;"></i>${email || '—'}</span>
+                        </div>
+                    </td>
+                    <td style="font-family:var(--font-mono);font-size:0.75rem;">
+                        <div style="display:flex;flex-direction:column;gap:2px;">
+                            <span style="color:${insta ? 'var(--cyan)' : 'var(--text-muted)'};">${insta ? `<a href="${social.instagram}" target="_blank" style="color:inherit;text-decoration:none;">📸 ${insta}</a>` : '—'}</span>
+                            <span style="color:${fb ? 'var(--cyan)' : 'var(--text-muted)'};">${fb ? `<a href="${social.facebook}" target="_blank" style="color:inherit;text-decoration:none;">👤 ${fb}</a>` : '—'}</span>
+                        </div>
+                    </td>
+                    <td style="text-align:center;font-family:var(--font-mono);font-size:0.85rem;">
+                        <span class="rating-stars" style="font-size:0.7rem;">${renderStars(p.rating)}</span>
+                        <br><span style="font-size:0.75rem;color:var(--cyan);background:rgba(0,245,255,0.08);padding:2px 6px;border-radius:4px;font-weight:700;display:inline-block;margin-top:4px;">${p.reviewsCount || p.ratingCount || '0'} reviews</span>
+                    </td>
+                    <td style="text-align:center;">
+                        <span class="score-cell score-${level}">${score}</span>
+                        <br><span class="rank-badge ${rankCls}" style="font-size:0.6rem;padding:1px 4px;">${level.toUpperCase()}</span>
+                    </td>
+                    <td style="text-align:center;">
+                        <button onclick="event.stopPropagation(); scanLead(${globalIndex})" class="nav-btn" style="padding:4px 8px;font-size:0.65rem;${isScanning ? 'opacity:0.5;pointer-events:none;' : ''}">
+                            ${isScanning ? '<i class="spin" data-lucide="refresh-cw" style="width:12px;height:12px;"></i>' : '<i data-lucide="search" style="width:12px;height:12px;"></i> SCAN'}
+                        </button>
+                    </td>
+                `;
+                tr.addEventListener('click', () => toggleDetail(globalIndex));
+                el.tableBody.appendChild(tr);
+                lucide.createIcons({ props: { "stroke-width": 2 }, nameAttr: 'data-lucide', container: tr });
+
+                // Detail row
+                const detailTr = document.createElement('tr');
+                detailTr.className = 'lead-detail';
+                detailTr.id = 'detail-' + globalIndex;
+                const mapsLink = `https://www.google.com/maps/search/${encodeURIComponent((p.title || '') + ' ' + (p.address || ''))}`;
+                const nf = (v) => !v || v === 'Not found' || v === 'not found' || (typeof v === 'string' && v.startsWith('No '));
+
+                function linkVal(url, icon) {
+                    if (nf(url)) return `<span style="color:var(--text-muted);font-style:italic;">${url || 'No data found'}</span>`;
+                    return `<a href="${url}" target="_blank">${icon} ${url}</a>`;
+                }
+
+                detailTr.innerHTML = `
+                    <td colspan="7">
+                        <div class="detail-panel">
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <div class="dl">Business Name</div>
+                                    <div class="dv" style="font-weight:700;font-size:1rem;">${p.title || p.name || 'Unknown'} <span style="font-size:0.7rem;color:var(--text-muted);font-weight:400;">(from ${p._source || 'Unknown'})</span></div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="dl">Full Address</div>
+                                    <div class="dv">${p.address || 'Not found'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="dl">Contact Number</div>
+                                    <div class="dv" style="font-family:var(--font-mono);font-size:1rem;color:${phone ? 'var(--text-main)' : 'var(--text-muted)'};">${phone || 'No number found'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="dl">Email</div>
+                                    <div class="dv" style="font-family:var(--font-mono);font-size:0.9rem;color:${email ? 'var(--cyan)' : 'var(--text-muted)'};">${email || 'No email found'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="dl">Google Rating</div>
+                                    <div class="dv"><span class="rating-stars" style="font-size:1.2rem;">${renderStars(p.rating)}</span> <strong>${p.rating || '—'}</strong> / 5.0</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="dl">Number of Ratings (Google Maps)</div>
+                                    <div class="dv" style="font-family:var(--font-mono);font-size:1.2rem;color:var(--cyan);font-weight:800;">${p.reviewsCount || p.ratingCount || '0'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="dl">Lead Score</div>
+                                    <div class="dv" style="font-size:1rem;"><span class="score-cell score-${level}">${score}/100</span> <span class="rank-badge ${rankCls}">${level.toUpperCase()}</span></div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="dl">Website</div>
+                                    <div class="dv" style="font-size:0.9rem;">${linkVal(web, '🌐')}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="dl">Instagram</div>
+                                    <div class="dv">${linkVal(social.instagram, '📸')}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="dl">Facebook</div>
+                                    <div class="dv">${linkVal(social.facebook, '👤')}</div>
+                                </div>
+                                <div class="detail-item" style="grid-column: 1/-1; background: rgba(0,245,255,0.05); padding: 1rem; border-radius: 8px; border: 1px dashed var(--glass-border);">
+                                    <div class="dl" style="color: var(--cyan);">Social Insights (Bio/Details)</div>
+                                    <div class="dv" style="font-size: 0.8rem; line-height: 1.4;">
+                                        ${social.instaDetail ? `<div style="margin-bottom:8px;"><strong>Instagram:</strong> ${social.instaDetail}</div>` : ''}
+                                        ${social.fbDetail ? `<div><strong>Facebook:</strong> ${social.fbDetail}</div>` : ''}
+                                        ${!social.instaDetail && !social.fbDetail ? '<span style="color:var(--text-muted);">No detailed social bio found yet. Try a Scan.</span>' : ''}
+                                    </div>
+                                </div>
+                                <div class="detail-item"><div class="dl">Google Maps</div><div class="dv"><a href="${mapsLink}" target="_blank">📍 View on Google Maps</a></div></div>
+                                <div class="detail-item"><div class="dl">Ad History</div><div class="dv"><a href="adchecker.html?biz=${encodeURIComponent(p.title || p.name || '')}" target="_blank" style="color:var(--cyan);">📢 Check Ad History &rarr;</a></div></div>
+                            </div>
+                        </div>
+                    </td>
+                `;
+                el.tableBody.appendChild(detailTr);
+            });
+
+            renderPagination(places.length);
+        }
+
+        function toggleDetail(index) {
+            const row = document.getElementById('detail-' + index);
+            if (!row) return;
+            const isOpen = row.classList.toggle('open');
+            const mainRow = el.tableBody.querySelector(`tr[data-index="${index}"]`);
+            if (mainRow) mainRow.classList.toggle('lead-expanded', isOpen);
+        }
+
+        function applyFilters() {
+            const maxRating = parseFloat(el.ratingFilter.value);
+            const sortBy = el.sortSelect.value;
+            let filtered = allPlaces;
+            if (maxRating < 5) {
+                filtered = filtered.filter(p => {
+                    const r = parseFloat(p.rating) || 5;
+                    return r <= maxRating;
+                });
+            }
+            const sorted = sortPlaces(filtered, sortBy);
+            renderTable(sorted);
+        }
+
+        async function serperSearch(query, extraParams = {}) {
+            const resp = await fetch('https://google.serper.dev/search', {
+                method: 'POST',
+                headers: { 'X-API-KEY': getKey(), 'Content-Type': 'application/json' },
+                body: JSON.stringify({ q: query, ...extraParams })
+            });
+            if (!resp.ok) {
+                const t = await resp.text().catch(() => '');
+                throw new Error(`Web search error (${resp.status}): ${t}`);
+            }
+            return resp.json();
+        }
+
+        function extractEmailsFromText(text) {
+            if (!text) return [];
+            const regex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+            return text.match(regex) || [];
+        }
+
+        async function findSocialLinks(name, address, knownWebsite) {
+            const result = {
+                website: knownWebsite || 'No website found',
+                instagram: 'No Instagram found',
+                instaDetail: '',
+                facebook: 'No Facebook found',
+                fbDetail: '',
+                email: 'No email found',
+                phone: null
+            };
+
+            const cleanName = name.replace(/[®™]/g, '').trim();
+            const location = (address || '').split(',')[0].trim();
+
+            function extractFromKG(kg) {
+                if (!kg) return;
+                if ((!result.website || result.website === 'No website found') && kg.website) result.website = kg.website;
+                if (!result.phone && kg.phone) result.phone = kg.phone;
+                if (kg.socials && Array.isArray(kg.socials)) {
+                    for (const s of kg.socials) {
+                        const link = (s.link || '').toLowerCase();
+                        if (link.includes('instagram.com') && result.instagram === 'No Instagram found') result.instagram = s.link;
+                        if (link.includes('facebook.com') && result.facebook === 'No Facebook found') result.facebook = s.link;
+                    }
+                }
+            }
+
+            function extractFromOrganic(items, type = null) {
+                for (const item of (items || [])) {
+                    const link = (item.link || '').toLowerCase();
+                    const snippet = (item.snippet || '');
+                    
+                    if (result.website === 'No website found' && link.startsWith('http')) {
+                        const isSocial = link.includes('google.com') || link.includes('instagram') || link.includes('facebook') || link.includes('justdial') || link.includes('linkedin') || link.includes('youtube') || link.includes('twitter') || link.includes('yelp');
+                        if (!isSocial) result.website = item.link;
+                    }
+
+                    // Email extraction from ANY snippet if we don't have one
+                    if (result.email === 'No email found') {
+                        const e = extractEmailsFromText(snippet + ' ' + (item.title || ''));
+                        if (e.length > 0) result.email = e[0];
+                    }
+
+                    // Instagram logic
+                    if (link.includes('instagram.com/') && !link.includes('sharer')) {
+                        if (result.instagram === 'No Instagram found') {
+                            result.instagram = item.link;
+                            result.instaDetail = snippet;
+                        }
+                    }
+
+                    // Facebook logic
+                    if (link.includes('facebook.com/') && !link.includes('sharer')) {
+                        if (result.facebook === 'No Facebook found') {
+                            result.facebook = item.link;
+                            result.fbDetail = snippet;
+                        }
+                    }
+                }
+            }
+
+            try {
+                // 1. Initial targeted search for the brand
+                const r1 = await serperSearch(`"${cleanName}" ${location}`, { num: 10 });
+                extractFromKG(r1.knowledgeGraph);
+                extractFromOrganic(r1.organic);
+
+                // 2. Focused Email Search (Thoughtful way: search specifically for email identifiers)
+                if (result.email === 'No email found') {
+                    const rEmail = await serperSearch(`"${cleanName}" ${location} "email" OR "contact" OR "@gmail.com"`, { num: 10 });
+                    extractFromOrganic(rEmail.organic);
+                }
+
+                // 3. Deep site search if website exists
+                const hasSite = result.website && result.website !== 'No website found' && !result.website.includes('google.com');
+                if (hasSite) {
+                    try {
+                        const domain = new URL(result.website).hostname.replace('www.', '');
+                        // Search for contacts ON the site
+                        const rDeep = await serperSearch(`site:${domain} "email" OR "contact" OR "instagram" OR "facebook"`, { num: 10 });
+                        extractFromOrganic(rDeep.organic);
+                    } catch (e) {}
+                }
+
+                // 4. Final Instagram fallback if missing
+                if (result.instagram === 'No Instagram found') {
+                    const rInsta = await serperSearch(`"${cleanName}" ${location} Instagram profile`, { num: 5 });
+                    extractFromOrganic(rInsta.organic);
+                }
+
+                return result;
+            } catch (err) {
+                console.warn("Social enrichment failed", err);
+                return result;
+            }
+        }
+
+        const scanLead = async (index) => {
+            const p = allPlaces[index];
+            if (!p) return;
+            p._scanning = true;
+            renderTable(allPlaces); 
+            try {
+                const results = await findSocialLinks(p.title || p.name || '', p.address || '', p.website || '');
+                p._social = results;
+                if (!p.phoneNumber && results.phone) p.phoneNumber = results.phone;
+                showToast(`Scan complete for ${p.title || 'lead'}`);
+            } catch (err) {
+                console.error(err);
+                showToast('Scan failed');
+            } finally {
+                p._scanning = false;
+                renderTable(allPlaces);
+            }
+        };
+
+        const findLeads = async () => {
+            const sector = el.sector.value.trim();
+            const location = el.location.value.trim();
+            if (!sector || !location) { showToast('Enter sector and location'); return; }
+            if (!getKey()) { openSettings(); return; }
+
+            currentPage = 1;
+            lastSearchPage = 4;
+
+            el.loadingSection.style.display = 'flex';
+            el.resultsSection.style.display = 'none';
+
+            try {
+                let allPlacesRaw = [];
+                for (let page = 1; page <= 4; page++) {
+                    el.loadingLines.textContent = `> Searching Google Maps (Page ${page})...`;
+                    try {
+                        const data = await serperPlaces(`${sector} in ${location}`, page);
+                        let places = data.places || [];
+                        places = places.filter(p => !p.closed);
+                        places.forEach(p => { p._source = `Google Maps p.${page}`; p._page = page; });
+                        allPlacesRaw = allPlacesRaw.concat(places);
+                    } catch (e) { console.warn(e); }
+                }
+
+                el.loadingLines.textContent = `> Found ${allPlacesRaw.length} leads. Scoring and sorting...`;
+                let scored = allPlacesRaw.map(p => ({
+                    ...p,
+                    _score: calcLeadScore(p, p._page)
+                }));
+                scored.sort((a, b) => b._score - a._score);
+                let leads = scored;
+
+                el.loadingLines.textContent = '> Fetching Emails, Instagram, and Facebook IDs via Serper...';
+                const socialResults = await Promise.all(
+                    leads.slice(0, 20).map(b => findSocialLinks(b.title || b.name || '', b.address || '', b.website || ''))
+                );
+
+                const emptySocial = { website: 'No website', instagram: 'No Insta', facebook: 'No FB', email: 'No email', phone: null };
+                leads = leads.map((b, i) => {
+                    const soc = i < 20 ? socialResults[i] : { ...emptySocial };
+                    if (!b.phoneNumber && soc.phone) b.phoneNumber = soc.phone;
+                    return { ...b, _social: soc };
+                });
+
+                allPlaces = leads;
+                addSaved(sector, location, leads);
+
+                el.resultTitle.textContent = `${leads.length} leads in "${sector}" — ${location}`;
+                el.loadingSection.style.display = 'none';
+                el.resultsSection.style.display = 'block';
+                applyFilters();
+                showToast(`${leads.length} leads found`);
+
+            } catch (err) {
+                console.error(err);
+                el.loadingSection.style.display = 'none';
+                el.resultsSection.style.display = 'block';
+                el.tableBody.innerHTML = `<tr><td colspan="7"><div class="error-card"><h3>Search Failed</h3><p>${err.message}</p></div></td></tr>`;
+                showToast('Search failed');
+            }
+        };
+
+        const loadMoreFromGoogle = async () => {
+            const sector = el.sector.value.trim();
+            const location = el.location.value.trim();
+            if (!sector || !location) return;
+
+            el.loadMoreBtn.disabled = true;
+            el.loadMoreBtn.innerHTML = '<i class="spin" data-lucide="refresh-cw"></i> Searching...';
+            lucide.createIcons();
+
+            try {
+                const nextStartPage = lastSearchPage + 4;
+                const nextEndPage = lastSearchPage + 1;
+                let morePlaces = [];
+
+                for (let page = nextStartPage; page >= nextEndPage; page--) {
+                    el.loadingLines.textContent = `> Searching deeper (Page ${page})...`;
+                    try {
+                        const data = await serperPlaces(`${sector} in ${location}`, page);
+                        let places = data.places || [];
+                        places = places.filter(p => !p.closed);
+                        places.forEach(p => { p._source = `Google Maps p.${page}`; p._page = page; });
+                        morePlaces = morePlaces.concat(places);
+                    } catch (e) { console.warn(e); }
+                }
+
+                lastSearchPage = nextStartPage;
+                const scoredMore = morePlaces.map(p => ({ ...p, _score: calcLeadScore(p, p._page) }));
+                const seen = new Set(allPlaces.map(p => (p.title || p.name || '').toLowerCase().trim()));
+                const uniqueNew = scoredMore.filter(p => {
+                    const k = (p.title || p.name || '').toLowerCase().trim();
+                    if (seen.has(k)) return false;
+                    seen.add(k);
+                    return true;
+                });
+
+                if (uniqueNew.length > 0) {
+                    const enrichedNew = await Promise.all(
+                        uniqueNew.slice(0, 5).map(b => findSocialLinks(b.title || b.name || '', b.address || '', b.website || ''))
+                    );
+                    uniqueNew.forEach((b, i) => {
+                        if (i < 5) {
+                            b._social = enrichedNew[i];
+                            if (!b.phoneNumber && b._social.phone) b.phoneNumber = b._social.phone;
+                        }
+                    });
+                }
+
+                allPlaces = [...allPlaces, ...uniqueNew];
+                allPlaces.sort((a, b) => b._score - a._score);
+                showToast(`Added ${uniqueNew.length} new leads`);
+                applyFilters();
+            } catch (err) {
+                console.error(err);
+                showToast('Search failed');
+            } finally {
+                el.loadMoreBtn.disabled = false;
+                el.loadMoreBtn.innerHTML = '<i data-lucide="plus-circle"></i> Load More from Google';
+                lucide.createIcons();
+            }
+        };
+
+        const exportLeads = () => {
+            if (allPlaces.length === 0) return;
+            let csv = "Business Name,Address,Phone,Email,Rating,Reviews,Website,Instagram,Facebook,Source\n";
+            allPlaces.forEach(p => {
+                const s = p._social || {};
+                csv += `"${p.title || ''}","${(p.address || '').replace(/"/g, '""')}","${p.phoneNumber || ''}","${s.email || ''}","${p.rating || ''}","${p.reviewsCount || ''}","${s.website || p.website || ''}","${s.instagram || ''}","${s.facebook || ''}","${p._source || ''}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `leads-${Date.now()}.csv`;
+            a.click();
+            showToast('Exported!');
+        };
+
+        const resetSearch = () => {
+            el.sector.value = ''; el.location.value = '';
+            el.resultsSection.style.display = 'none';
+            allPlaces = [];
+        };
+
+        el.settingsBtn.addEventListener('click', openSettings);
+        el.saveKeyBtn.addEventListener('click', () => { saveKey(el.apiKeyInput.value.trim()); updateUI(); closeSettings(); showToast('Saved!'); });
+        el.findBtn.addEventListener('click', findLeads);
+        el.sortSelect.addEventListener('change', applyFilters);
+        el.ratingFilter.addEventListener('change', applyFilters);
+        el.exportBtn.addEventListener('click', exportLeads);
+        el.resetBtn.addEventListener('click', resetSearch);
+        el.loadMoreBtn.addEventListener('click', loadMoreFromGoogle);
+        $('savedBtn').addEventListener('click', openSaved);
+
+        updateUI();
+        updateSavedCount();
+        if (!getKey()) setTimeout(openSettings, 500);
+    </script>
+</body>
+</html>

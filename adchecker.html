@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PQube Ad Checker | Google Ads Transparency</title>
+    <meta name="description" content="Check if a business is running Google Ads via Transparency Center + search detection.">
+    <link rel="icon" type="image/png" href="pqube-thumbnail.png">
+    <meta property="og:image" content="pqube-thumbnail.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="pqube-thumbnail.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-deep: #060810;
+            --cyan: #00f5ff;
+            --cyan-glow: rgba(0, 245, 255, 0.4);
+            --success: #00ff88;
+            --danger: #ff4466;
+            --warning: #ffaa00;
+            --text-main: #ffffff;
+            --text-muted: #8892b0;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(0, 245, 255, 0.15);
+            --font-mono: 'Space Mono', monospace;
+            --font-display: 'Syne', sans-serif;
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg-deep); color: var(--text-main); font-family: var(--font-display); min-height: 100vh; overflow-x: hidden; line-height: 1.6; }
+        .grid-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(circle at 2px 2px, rgba(0, 245, 255, 0.05) 1px, transparent 0); background-size: 40px 40px; z-index: -2; }
+        .scanlines { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03)); background-size: 100% 4px, 3px 100%; pointer-events: none; z-index: -1; opacity: 0.3; }
+        .hero-gradient { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100%; height: 600px; background: radial-gradient(circle at 50% 30%, rgba(0, 245, 255, 0.15), transparent 70%); z-index: -1; filter: blur(80px); animation: pulse 8s infinite alternate ease-in-out; }
+        @keyframes pulse { from { opacity: 0.5; transform: translateX(-50%) scale(1); } to { opacity: 0.8; transform: translateX(-50%) scale(1.1); } }
+        .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; flex-wrap: wrap; gap: 1rem; }
+        .logo-wrap { display: flex; flex-direction: column; }
+        .logo { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.8rem; letter-spacing: -0.02em; }
+        .pq-box { background: var(--cyan); color: var(--bg-deep); padding: 4px 10px; border-radius: 4px; box-shadow: 0 0 15px var(--cyan-glow); font-family: var(--font-mono); }
+        .tagline { font-family: var(--font-mono); font-size: 0.75rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.2em; margin-top: 4px; opacity: 0.8; }
+        .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .nav-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-muted); padding: 8px 16px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+        .status-badge { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.7rem; background: rgba(0, 255, 136, 0.1); padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(0, 255, 136, 0.3); color: var(--success); cursor: pointer; transition: var(--transition); }
+        .status-badge:hover { background: rgba(0, 255, 136, 0.2); }
+        .status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); animation: blink 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .hero { text-align: center; margin-bottom: 3rem; }
+        .hero h1 { font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 0.75rem; }
+        .hero p { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem; }
+
+        .search-box { display: grid; grid-template-columns: 1fr auto; gap: 1rem; background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--glass-border); backdrop-filter: blur(10px); margin-bottom: 2rem; align-items: end; }
+        .field { display: flex; flex-direction: column; text-align: left; }
+        label { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; margin-left: 4px; }
+        input { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); padding: 14px 18px; border-radius: 8px; color: white; font-family: var(--font-mono); font-size: 1rem; outline: none; transition: var(--transition); }
+        input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0, 245, 255, 0.2); }
+        .btn-primary { background: var(--cyan); color: var(--bg-deep); border: none; padding: 14px 28px; border-radius: 8px; font-weight: 800; font-size: 1rem; font-family: var(--font-display); cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 0 20px rgba(0, 245, 255, 0.2); white-space: nowrap; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px var(--cyan-glow); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        #loading-section { display: none; text-align: center; padding: 2rem; color: var(--cyan); font-family: var(--font-mono); }
+
+        #result-section { display: none; margin-top: 2rem; }
+        .result-card { background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 2rem; border-radius: 16px; backdrop-filter: blur(10px); margin-bottom: 1.5rem; }
+        .result-card h3 { margin-bottom: 1rem; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .status-big { display: flex; align-items: center; gap: 12px; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; font-size: 1.2rem; font-weight: 700; }
+        .status-big.running { background: rgba(0, 255, 136, 0.1); border: 1px solid var(--success); color: var(--success); }
+        .status-big.not-running { background: rgba(255, 68, 102, 0.05); border: 1px solid rgba(255, 68, 102, 0.3); color: var(--text-muted); }
+        .status-big.unknown { background: rgba(255, 170, 0, 0.05); border: 1px solid rgba(255, 170, 0, 0.3); color: var(--warning); }
+
+        .ad-detail { font-family: var(--font-mono); font-size: 0.85rem; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .ad-detail:last-child { border-bottom: none; }
+        .ad-detail strong { color: var(--text-main); }
+        .ad-detail span { color: var(--text-muted); font-size: 0.75rem; }
+
+        .transparency-link { display: block; padding: 1rem; margin-top: 1rem; background: rgba(0, 245, 255, 0.05); border: 1px solid var(--glass-border); border-radius: 12px; text-align: center; color: var(--cyan); text-decoration: none; font-family: var(--font-mono); font-size: 0.85rem; transition: var(--transition); }
+        .transparency-link:hover { background: rgba(0, 245, 255, 0.1); border-color: var(--cyan); }
+
+        .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+        .btn-action { background: var(--glass-bg); border: 1px solid var(--glass-border); color: white; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.85rem; }
+        .btn-action:hover { background: rgba(255, 255, 255, 0.08); border-color: white; }
+        .btn-danger { background: rgba(255, 68, 102, 0.1); border: 1px solid rgba(255, 68, 102, 0.3); color: var(--danger); }
+        .btn-danger:hover { background: rgba(255, 68, 102, 0.2); }
+
+        footer { margin-top: 4rem; text-align: center; padding-bottom: 2rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 2rem; }
+
+        .error-card { background: rgba(255, 68, 102, 0.05); border: 1px solid rgba(255, 68, 102, 0.3); color: var(--danger); padding: 2rem; border-radius: 16px; text-align: center; }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); z-index: 999; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-overlay.active { display: flex; }
+        .modal { 
+            background: var(--bg-deep); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 16px; 
+            padding: 2rem; 
+            max-width: 480px; 
+            width: 100%; 
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease-out; 
+        }
+        .modal::-webkit-scrollbar { width: 4px; }
+        .modal::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
+        .modal::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .modal p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem; font-family: var(--font-mono); }
+        .modal .field { margin-bottom: 1.25rem; }
+        .modal input { width: 100%; }
+        .modal .btn-primary { margin-top: 0.5rem; width: 100%; }
+        .key-status { font-size: 0.75rem; font-family: var(--font-mono); margin-top: 4px; }
+        .key-status.saved { color: var(--success); }
+        .key-status.missing { color: var(--warning); }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            header { flex-direction: column; align-items: stretch; gap: 1.5rem; text-align: center; }
+            .logo { justify-content: center; }
+            .header-actions { justify-content: center; }
+            .search-box { grid-template-columns: 1fr; padding: 1.25rem; }
+            .hero h1 { font-size: 2rem; }
+            .modal { padding: 1.5rem; width: 95%; }
+            .status-big { font-size: 1rem; padding: 0.75rem; flex-direction: column; text-align: center; }
+            .btn-action { width: 100%; justify-content: center; }
+            .actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="scanlines"></div>
+    <div class="hero-gradient"></div>
+    <div class="container">
+        <header>
+            <div class="logo" onclick="location.href='index.html'" style="cursor:pointer;"><i data-lucide="zap"></i> PQube <span>LeadGen</span></div>
+            <nav class="nav-links" style="display:flex;gap:1.5rem;align-items:center;">
+                <a href="index.html" class="nav-link" style="color:var(--text-muted);text-decoration:none;font-family:var(--font-mono);font-size:0.75rem;display:flex;align-items:center;gap:6px;"><i data-lucide="layout-grid" style="width:14px;"></i> Dashboard</a>
+                <a href="brandfinder.html" class="nav-link" style="color:var(--text-muted);text-decoration:none;font-family:var(--font-mono);font-size:0.75rem;display:flex;align-items:center;gap:6px;"><i data-lucide="briefcase" style="width:14px;"></i> Brand Finder</a>
+                <a href="leadfinder.html" class="nav-link" style="color:var(--text-muted);text-decoration:none;font-family:var(--font-mono);font-size:0.75rem;display:flex;align-items:center;gap:6px;"><i data-lucide="search" style="width:14px;"></i> Lead Finder</a>
+                <a href="adchecker.html" class="nav-link" style="color:var(--cyan);text-decoration:none;font-family:var(--font-mono);font-size:0.75rem;display:flex;align-items:center;gap:6px;font-weight:700;"><i data-lucide="radio" style="width:14px;"></i> Ad Checker</a>
+                <button class="nav-btn" id="recentBtn"><i data-lucide="clock" style="width:14px;height:14px;"></i> Recent</button>
+                <div class="status-badge" id="settingsBtn" title="Configure API Key">
+                    <div class="status-dot"></div>
+                    <span id="statusText">CONFIG</span>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <h1>Google Ads Checker</h1>
+                <p>Check if a business is running Google Ads &mdash; via search detection + Ad Transparency Center</p>
+            </section>
+
+            <div class="search-box">
+                <div class="field">
+                    <label for="bizInput">Business Name</label>
+                    <input type="text" id="bizInput" placeholder="e.g. Starbucks, Dominos, local business" autocomplete="off">
+                </div>
+                <button class="btn-primary" id="checkBtn"><i data-lucide="search"></i> CHECK ADS</button>
+            </div>
+
+            <div id="loading-section">Searching & checking ad sources...</div>
+
+            <section id="result-section">
+                <div class="result-card" id="resultCard"></div>
+                <div class="result-card" id="adDetailsCard" style="display:none;"></div>
+                <div class="actions">
+                    <button class="btn-action btn-danger" id="resetBtn"><i data-lucide="refresh-cw"></i> New Check</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>&copy; 2025 PQube &middot; Ad Checker &mdash; Google Ads Transparency + Search Detection</footer>
+    </div>
+
+    <div id="toast" style="position:fixed;bottom:2rem;right:2rem;background:var(--cyan);color:var(--bg-deep);padding:12px 24px;border-radius:8px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,0.3);transform:translateY(100px);transition:transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);z-index:1000;font-family:var(--font-mono);"></div>
+
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <h2>API Key Required</h2>
+            <p>Enter your Serper.dev API key for Google Search.</p>
+            <div class="field">
+                <label>Serper API Key</label>
+                <input type="password" id="apiKeyInput" placeholder="..." autocomplete="off">
+                <div class="key-status missing" id="keyStatus">Not configured</div>
+            </div>
+            <button class="btn-primary" id="saveKeyBtn"><i data-lucide="check"></i> SAVE</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="recentModal">
+        <div class="modal">
+            <h2>Recent Ad Checks (Last 5)</h2>
+            <p>Your most recent ad checks — click to restore.</p>
+            <div id="recentList" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <button class="btn-primary" onclick="closeRecent()" style="background:var(--glass-bg);color:var(--text-main);box-shadow:none;margin-top:1rem;"><i data-lucide="x"></i> CLOSE</button>
+        </div>
+    </div>
+
+    <script>
+        const SK = 'pqube_serper_key';
+        const $ = id => document.getElementById(id);
+
+        const el = {
+            bizInput: $('bizInput'), checkBtn: $('checkBtn'),
+            loadingSection: $('loading-section'), resultSection: $('result-section'),
+            resultCard: $('resultCard'), adDetailsCard: $('adDetailsCard'),
+            toast: $('toast'), settingsBtn: $('settingsBtn'), settingsModal: $('settingsModal'),
+            statusText: $('statusText'), apiKeyInput: $('apiKeyInput'), keyStatus: $('keyStatus'), saveKeyBtn: $('saveKeyBtn'),
+            resetBtn: $('resetBtn'),
+            recentBtn: $('recentBtn'), recentModal: $('recentModal'), recentList: $('recentList'),
+        };
+
+        lucide.createIcons();
+
+        function getKey() { return localStorage.getItem(SK) || ''; }
+        function saveKey(k) { if (k) localStorage.setItem(SK, k); }
+        function updateUI() {
+            const k = getKey();
+            el.apiKeyInput.value = k;
+            const ok = k.length > 5;
+            el.keyStatus.textContent = ok ? 'Saved' : 'Not configured';
+            el.keyStatus.className = 'key-status ' + (ok ? 'saved' : 'missing');
+            el.statusText.textContent = ok ? 'READY' : 'SETUP REQUIRED';
+            el.statusText.style.color = ok ? 'var(--success)' : 'var(--warning)';
+            el.checkBtn.disabled = !ok;
+        }
+        function openSettings() { updateUI(); el.settingsModal.classList.add('active'); }
+        function closeSettings() { el.settingsModal.classList.remove('active'); }
+        function openRecent() { renderRecent(); el.recentModal.classList.add('active'); }
+        function closeRecent() { el.recentModal.classList.remove('active'); }
+        function showToast(m) { el.toast.textContent = m; el.toast.classList.add('show'); el.toast.style.transform = 'translateY(0)'; setTimeout(() => { el.toast.style.transform = 'translateY(100px)'; }, 2000); }
+
+        // --- History Management ---
+        const HISTORY_KEY = 'pqube_adchecker_history';
+        function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
+        function saveToHistory(biz, data) {
+            let history = getHistory();
+            const newItem = { id: Date.now(), biz, data, timestamp: new Date().toLocaleString() };
+            history = history.filter(h => h.biz.toLowerCase() !== biz.toLowerCase());
+            history.unshift(newItem);
+            if (history.length > 5) history.pop();
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        }
+        function renderRecent() {
+            const arr = getHistory();
+            if (arr.length === 0) { el.recentList.innerHTML = '<p style="text-align:center;padding:1rem;color:var(--text-muted);">No recent checks.</p>'; return; }
+            el.recentList.innerHTML = arr.map(h => `
+                <div style="background:var(--glass-bg);border:1px solid var(--glass-border);padding:1rem;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="loadRecent(${h.id})">
+                    <div>
+                        <div style="font-weight:700;">${h.biz}</div>
+                        <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-mono);">${h.timestamp}</div>
+                    </div>
+                    <i data-lucide="chevron-right" style="width:14px;height:14px;color:var(--cyan);"></i>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+        function loadRecent(id) {
+            const h = getHistory().find(x => x.id === id);
+            if (!h) return;
+            el.bizInput.value = h.biz;
+            displayResult(h.biz, h.data);
+            closeRecent();
+        }
+
+        async function serperSearch(query) {
+            const resp = await fetch('https://google.serper.dev/search', {
+                method: 'POST',
+                headers: { 'X-API-KEY': getKey(), 'Content-Type': 'application/json' },
+                body: JSON.stringify({ q: query, num: 20 })
+            });
+            if (!resp.ok) {
+                const t = await resp.text().catch(() => '');
+                if (resp.status === 429) throw new Error('Rate limited. Try later.');
+                if (resp.status === 401 || resp.status === 403) throw new Error('Invalid API key.');
+                throw new Error(`Error (${resp.status}): ${t}`);
+            }
+            return resp.json();
+        }
+
+        function displayResult(biz, data) {
+            const ads = data.ads || [];
+            const organic = data.organic || [];
+            const historyItems = data.historyItems || [];
+            const encoded = encodeURIComponent(biz);
+            const tcUrl = `https://adstransparency.google.com/?region=any&query=${encoded}`;
+
+            let html = '';
+            if (ads.length > 0) {
+                html = `
+                    <div class="status-big running">
+                        <i data-lucide="radio" style="width:32px;height:32px;"></i>
+                        ADS DETECTED — ${ads.length} current ad(s) found for "${biz}"
+                    </div>
+                `;
+                let adHtml = ads.map((ad, i) => `
+                    <div class="ad-detail">
+                        <strong>${ad.title || 'Ad ' + (i+1)}</strong><br>
+                        ${ad.link ? `<a href="${ad.link}" target="_blank" style="color:var(--cyan);font-size:0.75rem;">${ad.link}</a><br>` : ''}
+                        <span>${ad.snippet || ad.description || ''}</span>
+                    </div>
+                `).join('');
+                el.adDetailsCard.style.display = 'block';
+                el.adDetailsCard.innerHTML = `<h3><i data-lucide="list" style="width:18px;height:18px;"></i> Current Active Ads</h3>${adHtml}`;
+            } else {
+                html = `<div class="status-big not-running"><i data-lucide="shield-off" style="width:32px;height:32px;"></i> No Active Ads Detected</div>`;
+                el.adDetailsCard.style.display = 'none';
+            }
+
+            if (historyItems.length > 0) {
+                html += `<div class="result-card" style="margin-top:1rem;padding:1.5rem;"><h3><i data-lucide="clock" style="width:16px;height:16px;"></i> Ad History</h3>${historyItems.slice(0, 6).map(h => `<div class="ad-detail"><strong>${h.title}</strong><br><span>${h.snippet}</span></div>`).join('')}</div>`;
+            }
+            html += `<a href="${tcUrl}" target="_blank" class="transparency-link">View on Ad Transparency Center &rarr;</a>`;
+
+            el.resultCard.innerHTML = html;
+            el.loadingSection.style.display = 'none';
+            el.resultSection.style.display = 'block';
+            lucide.createIcons();
+        }
+
+        const checkAds = async () => {
+            const biz = el.bizInput.value.trim();
+            if (!biz) { showToast('Enter a business name'); return; }
+            if (!getKey()) { openSettings(); return; }
+
+            el.resultSection.style.display = 'none';
+            el.loadingSection.style.display = 'block';
+
+            try {
+                // Search Google for current ads
+                el.loadingSection.textContent = '> Searching for current ads for "' + biz + '"...';
+                const data = await serperSearch(biz);
+                const ads = data.ads || [];
+                const organic = data.organic || [];
+
+                // Search for ad history (past campaigns, news)
+                el.loadingSection.textContent = '> Checking ad history & past campaigns...';
+                const histData = await serperSearch(`"${biz}" "ad" OR "campaign" OR "sponsored" OR "advertisement"`).catch(() => null);
+                const historyItems = histData?.organic?.filter(r =>
+                    (r.title || '').toLowerCase().includes(biz.toLowerCase()) ||
+                    (r.snippet || '').toLowerCase().includes('ad') ||
+                    (r.snippet || '').toLowerCase().includes('campaign')
+                ) || [];
+
+                const encoded = encodeURIComponent(biz);
+                const tcUrl = `https://adstransparency.google.com/?region=any&query=${encoded}`;
+
+                let html = '';
+
+                // Current ad status
+                if (ads.length > 0) {
+                    html = `
+                        <div class="status-big running">
+                            <i data-lucide="radio" style="width:32px;height:32px;"></i>
+                            ADS DETECTED — ${ads.length} current ad(s) found for "${biz}"
+                        </div>
+                        <p style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.8rem;margin-bottom:1rem;">
+                            Google Ads are currently running. Below are the active ad details detected in search results.
+                        </p>
+                    `;
+                    let adHtml = ads.map((ad, i) => `
+                        <div class="ad-detail">
+                            <strong>${ad.title || 'Ad ' + (i+1)}</strong><br>
+                            ${ad.link ? `<a href="${ad.link}" target="_blank" style="color:var(--cyan);font-size:0.75rem;">${ad.link}</a><br>` : ''}
+                            <span>${ad.snippet || ad.description || ''}</span>
+                        </div>
+                    `).join('');
+                    el.adDetailsCard.style.display = 'block';
+                    el.adDetailsCard.innerHTML = `
+                        <h3><i data-lucide="list" style="width:18px;height:18px;"></i> Current Active Ads</h3>
+                        ${adHtml}
+                    `;
+                } else {
+                    const found = organic.some(r =>
+                        (r.title || '').toLowerCase().includes(biz.toLowerCase()) ||
+                        (r.link || '').toLowerCase().includes(biz.toLowerCase().replace(/\s/g, ''))
+                    );
+                    if (found) {
+                        html = `
+                            <div class="status-big not-running">
+                                <i data-lucide="shield-off" style="width:32px;height:32px;"></i>
+                                No Active Ads Detected Right Now
+                            </div>
+                            <p style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.8rem;margin-bottom:1rem;">
+                                "${biz}" appears in organic search results but no Google Ads are currently running.
+                                Check the Transparency Center for historical ad data.
+                            </p>
+                        `;
+                    } else {
+                        html = `
+                            <div class="status-big unknown">
+                                <i data-lucide="help-circle" style="width:32px;height:32px;"></i>
+                                Could Not Determine Current Status
+                            </div>
+                            <p style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.8rem;margin-bottom:1rem;">
+                                "${biz}" was not clearly found. Try a more specific name or check the Transparency Center directly for full ad history.
+                            </p>
+                        `;
+                    }
+                    el.adDetailsCard.style.display = 'none';
+                }
+
+                // Ad History section
+                if (historyItems.length > 0) {
+                    html += `
+                        <div class="result-card" style="margin-top:1rem;padding:1.5rem;">
+                            <h3 style="margin-bottom:0.75rem;font-size:1rem;"><i data-lucide="clock" style="width:16px;height:16px;"></i> Ad History & Mentions</h3>
+                            ${historyItems.slice(0, 6).map(h =>
+                                `<div class="ad-detail"><strong>${h.title || ''}</strong><br>${h.link ? `<a href="${h.link}" target="_blank" style="color:var(--cyan);font-size:0.75rem;">${h.link}</a><br>` : ''}<span>${h.snippet || ''}</span></div>`
+                            ).join('')}
+                        </div>
+                    `;
+                }
+
+                // Transparency Center link
+                html += `
+                    <a href="${tcUrl}" target="_blank" class="transparency-link" style="margin-top:1rem;">
+                        <i data-lucide="external-link" style="width:16px;height:16px;vertical-align:middle;"></i>
+                        View Full Ad History on Google Ad Transparency Center &rarr;
+                        <br><span style="font-size:0.7rem;opacity:0.7;">See all current & past ads, spend data, and creative examples</span>
+                    </a>
+                `;
+
+                const resultData = { ads, organic, historyItems };
+                displayResult(biz, resultData);
+                saveToHistory(biz, resultData);
+
+            } catch (err) {
+                console.error(err);
+                el.loadingSection.style.display = 'none';
+                el.resultSection.style.display = 'block';
+                el.resultCard.innerHTML = `<div class="error-card"><i data-lucide="alert-circle" style="width:48px;height:48px;margin-bottom:1rem;"></i><h3>Check Failed</h3><p>${err.message}</p></div>`;
+                lucide.createIcons();
+            }
+        };
+
+        // Read ?biz= from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlBiz = urlParams.get('biz');
+        if (urlBiz) {
+            el.bizInput.value = urlBiz;
+            setTimeout(checkAds, 500);
+        }
+
+        const resetCheck = () => { el.bizInput.value = ''; el.resultSection.style.display = 'none'; history.replaceState(null, '', window.location.pathname); };
+
+        el.settingsBtn.addEventListener('click', openSettings);
+        el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) closeSettings(); });
+        el.saveKeyBtn.addEventListener('click', () => { saveKey(el.apiKeyInput.value.trim()); updateUI(); closeSettings(); showToast('Saved!'); });
+        el.apiKeyInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') el.saveKeyBtn.click(); });
+        el.checkBtn.addEventListener('click', checkAds);
+        el.bizInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') checkAds(); });
+        el.resetBtn.addEventListener('click', resetCheck);
+        el.recentBtn.addEventListener('click', openRecent);
+        el.recentModal.addEventListener('click', (e) => { if (e.target === el.recentModal) closeRecent(); });
+        updateUI();
+        if (!getKey()) setTimeout(openSettings, 500);
+    </script>
+</body>
+</html>
